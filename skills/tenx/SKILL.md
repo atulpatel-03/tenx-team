@@ -32,6 +32,27 @@ If the user says `--light`, or the task is a small single-area change: skip the
 specialists you don't need — Architect (short plan) → one builder → Reviewer + QA →
 Teacher (learnings only). Say which mode you chose and why.
 
+## Resume mode
+
+If the user says `--resume [run-id]` or "continue run …": do not start a new run.
+Open `.tenx/runs/<run-id>/` (no id: the newest folder; if several look open, list
+them and ask). Read `run.md`, `plan.md`, `reviews/` and `qa.md`, then tell the human
+in 2-3 lines where the run stopped and what is next. Continue the flow from that
+step, appending to the same `run.md`. If the user asks for new scope, send the change
+to the Architect as a plan update and get it approved (Checkpoint 1) before building.
+
+## Review-only mode
+
+If the user says `--review [branch | commit range | files]`, or asks to review
+existing work without building: no Architect, no builders. Start a run folder as
+usual and get the diff (default: the current branch against its merge base with the
+main branch). Write a short scope note in `run.md` (what is reviewed, what the change
+is meant to do, from the PR description or the user). Then run step 4 (security,
+reviewer, plus database/devops when their area changed) and step 6 (QA, if the app
+can be run). Hand over a findings report sorted by the charter's severity scale,
+with each reviewer's verdict. **Change no code.** If the human then wants fixes,
+continue as a normal run from step 2 with the findings as the plan.
+
 ## The flow
 
 ### 0. Set up the run

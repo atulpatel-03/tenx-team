@@ -72,6 +72,8 @@ for updates, and every tool picks it up. `./uninstall.sh` removes it cleanly.
 |---|---|
 | `/tenx <task>` | Runs the full team on a task |
 | `/tenx --light <task>` | Smaller team for small changes (plan → build → review → QA) |
+| `/tenx --resume [run-id]` | Continue an earlier run from where it stopped |
+| `/tenx --review [branch]` | Review existing work only: security, code, QA. No building |
 | `/tenx-check` | Smoke-tests every role in the current tool |
 | `/tenx-research <role>` | Researches open-source best practice and proposes upgrades to a role, for your approval |
 
