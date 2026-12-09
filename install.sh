@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install tenx-team globally for Claude Code and Cursor.
+# Install tenx-team globally for Claude Code, Cursor (IDE + CLI), Codex and other agents.
 #
 #   ./install.sh            link roles + skills into ~/.claude and ~/.cursor
 #   ./install.sh --hooks    also log agent handoffs (Claude Code hook)
@@ -42,6 +42,13 @@ for tool in claude cursor; do
   for f in "$REPO"/agents/tenx-*.md; do link "$f" "$HOME/.$tool/agents/$(basename "$f")"; done
   for s in "$REPO"/skills/*/; do s="${s%/}"; link "$s" "$HOME/.$tool/skills/$(basename "$s")"; done
   say "linked 9 roles + 3 skills into ~/.$tool"
+done
+
+# Skills-only tools: Codex, and the shared ~/.agents/skills location other agents read.
+# They have no sub-agent files, so the Lead runs each role as a pass from ~/.tenx/agents.
+for dir in "$HOME/.codex/skills" "$HOME/.agents/skills"; do
+  for s in "$REPO"/skills/*/; do s="${s%/}"; link "$s" "$dir/$(basename "$s")"; done
+  say "linked 3 skills into ${dir/#$HOME/~}"
 done
 
 # 3. The tenx CLI

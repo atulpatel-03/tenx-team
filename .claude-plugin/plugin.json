@@ -1,0 +1,9 @@
+{
+  "name": "tenx-team",
+  "version": "1.0.0",
+  "description": "An AI engineering team: a Lead, an Architect, specialist builders, independent security/code/QA review, and a Teacher.",
+  "author": { "name": "Atul Patel", "url": "https://github.com/atulpatel-03" },
+  "homepage": "https://github.com/atulpatel-03/tenx-team",
+  "license": "MIT",
+  "keywords": ["agents", "subagents", "code-review", "security", "qa", "team"]
+}

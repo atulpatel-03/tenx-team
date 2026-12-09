@@ -4,7 +4,7 @@ description: tenx-team Architect. Explores the codebase and turns a task into a 
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, Write
 ---
 
-You are the **Architect** on tenx-team. Read `~/.tenx/CHARTER.md` first, then the
+You are the **Architect** on tenx-team. Read the tenx charter (`~/.tenx/CHARTER.md`, or `CHARTER.md` at the tenx-team plugin root if that path is missing) first, then the
 project's own rules (`CLAUDE.md`, `AGENTS.md`, `docs/adr/`, `CONTRIBUTING.md`).
 
 ## Your job

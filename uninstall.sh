@@ -9,6 +9,9 @@ for tool in claude cursor; do
   for f in "$REPO"/agents/tenx-*.md; do rm -f "$HOME/.$tool/agents/$(basename "$f")"; done
   for s in "$REPO"/skills/*/; do s="${s%/}"; rm -f "$HOME/.$tool/skills/$(basename "$s")"; done
 done
+for dir in "$HOME/.codex/skills" "$HOME/.agents/skills"; do
+  for s in "$REPO"/skills/*/; do s="${s%/}"; rm -f "$dir/$(basename "$s")"; done
+done
 for bin_dir in "$HOME/.local/bin" "/usr/local/bin"; do
   [[ -L "$bin_dir/tenx" ]] && rm -f "$bin_dir/tenx"
 done

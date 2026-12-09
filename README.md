@@ -12,6 +12,7 @@ everything it did, so you learn as you ship.
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-ready-d97757)
 ![Cursor](https://img.shields.io/badge/Cursor-ready-000000)
+![Codex](https://img.shields.io/badge/Codex-ready-10a37f)
 ![Roles](https://img.shields.io/badge/roles-9%20specialists%20%2B%20Lead-2ea44f)
 
 [Install](#-install-in-30-seconds) · [How it works](#-how-the-team-works) · [The roles](#-meet-the-team) · [See it working](#-see-it-working) · [FAQ](#-faq)
@@ -49,7 +50,8 @@ tenx doctor
 That's it. It now works **in every project**, in both tools:
 
 - **Claude Code** (terminal, desktop app, IDE): roles land in `~/.claude/agents`, skills in `~/.claude/skills`
-- **Cursor**: roles land in `~/.cursor/agents`, skills in `~/.cursor/skills`
+- **Cursor** (IDE + `cursor-agent` CLI): roles land in `~/.cursor/agents`, skills in `~/.cursor/skills`
+- **Codex** and other agents that read `~/.agents/skills`: the skills are linked there too
 
 Everything is a **symlink back to the folder you cloned.** Edit a role once, or `git pull`
 for updates, and every tool picks it up. `./uninstall.sh` removes it cleanly.
@@ -229,14 +231,17 @@ tenx open      # open the latest approach page
 In Claude Code you also see each sub-agent as its own row while it works, and `run.md` shows
 every time the Lead rejected work and why.
 
-## 🧩 Claude Code vs Cursor
+## 🧩 Works everywhere
 
-| | Claude Code | Cursor |
+| Where | How it gets tenx | Roles run as |
 |---|---|---|
-| Roles | Real sub-agents, each with fresh context; independent roles run in parallel | Sub-agents where supported; otherwise the Lead runs each role as a labelled pass from the same files |
-| Skills (`/tenx` …) | ✓ | ✓ |
-| Activity log hook | ✓ (`--hooks`) | Ledger in `run.md` |
+| **Claude Code**: terminal, desktop app, IDE | `./install.sh` → `~/.claude` | Real sub-agents with fresh context, in parallel |
+| **Claude Code on the web / cloud sessions** | Plugin: `/plugin marketplace add atulpatel-03/tenx-team` then `/plugin install tenx-team@tenx-team` | Real sub-agents |
+| **Cursor**: IDE and `cursor-agent` CLI | `./install.sh` → `~/.cursor` | Sub-agents where supported, else labelled passes |
+| **Codex** | `./install.sh` → `~/.codex/skills` | Labelled passes from `~/.tenx/agents` |
+| **Any agent reading `~/.agents/skills`** | `./install.sh` | Labelled passes |
 
+The activity log hook is Claude Code only; every tool still writes the `run.md` ledger.
 Same files, same rules, same deliverables.
 
 ## ❓ FAQ

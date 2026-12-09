@@ -71,6 +71,10 @@ cmd_doctor() {
       check_link "$HOME/.$tool/skills/$(basename "$s")" "skill /$(basename "$s")" || bad=1
     done
   done
+  for dir in "$HOME/.codex/skills" "$HOME/.agents/skills"; do
+    echo "${dir/#$HOME/~}:"
+    check_link "$dir/tenx" "skill /tenx" || bad=1
+  done
   if grep -q "tenx-team" "$HOME/.claude/settings.json" 2>/dev/null; then
     green "  ✓ activity hook (Claude Code)"
   else

@@ -1,0 +1,11 @@
+{
+  "name": "tenx-team",
+  "owner": { "name": "Atul Patel", "url": "https://github.com/atulpatel-03" },
+  "plugins": [
+    {
+      "name": "tenx-team",
+      "source": "./",
+      "description": "An AI engineering team for Claude Code: plan, build, review, QA, teach."
+    }
+  ]
+}
