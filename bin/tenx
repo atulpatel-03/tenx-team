@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# tenx — small CLI to see what your AI team is doing.
+#   tenx log [n]   last n agent handoffs (default 30), live with -f
+#   tenx runs      runs found in the current project (.tenx/runs)
+#   tenx open      open the latest run's approach page
+#   tenx doctor    check the install for Claude Code and Cursor
+set -euo pipefail
+
+TENX_HOME="${TENX_HOME:-$HOME/.tenx}"
+LOG="$TENX_HOME/logs/activity.jsonl"
+
+green() { printf '\033[32m%s\033[0m\n' "$*"; }
+red()   { printf '\033[31m%s\033[0m\n' "$*"; }
+dim()   { printf '\033[2m%s\033[0m\n' "$*"; }
+
+format_log() {
+  python3 -I -c '
+import json, sys
+icons = {"start": "→", "done": "✓"}
+for line in sys.stdin:
+    try:
+        r = json.loads(line)
+    except ValueError:
+        continue
+    icon = icons.get(r.get("event"), "·")
+    print("%s  %s %-10s %-22s %s" % (r.get("ts", ""), icon, r.get("role", ""), r.get("project", ""), r.get("task", "")))
+'
+}
+
+cmd_log() {
+  [[ -f "$LOG" ]] || { dim "No activity yet. Run /tenx in Claude Code."; return; }
+  if [[ "${1:-}" == "-f" ]]; then
+    tail -n 20 -f "$LOG" | format_log
+  else
+    tail -n "${1:-30}" "$LOG" | format_log
+  fi
+}
+
+cmd_runs() {
+  local dir=".tenx/runs"
+  [[ -d "$dir" ]] || { dim "No tenx runs in $(pwd)."; return; }
+  for run in $(ls -1 "$dir" | sort -r); do
+    local outcome
+    outcome=$(awk '/^## Outcome/{getline; while($0==""){getline}; print; exit}' "$dir/$run/run.md" 2>/dev/null || true)
+    printf '%-40s %s\n' "$run" "${outcome:-in progress}"
+  done
+}
+
+cmd_open() {
+  local latest
+  latest=$(ls -1d .tenx/runs/*/ 2>/dev/null | sort -r | head -1 || true)
+  [[ -n "$latest" && -f "$latest/approach.html" ]] || { dim "No approach page yet in this project."; return; }
+  open "$latest/approach.html" 2>/dev/null || xdg-open "$latest/approach.html"
+}
+
+check_link() {
+  local path="$1" label="$2"
+  if [[ -L "$path" && -e "$path" ]]; then green "  ✓ $label"; else red "  ✗ $label  ($path)"; return 1; fi
+}
+
+cmd_doctor() {
+  local bad=0
+  echo "tenx-team at $(readlink "$TENX_HOME" 2>/dev/null || echo "$TENX_HOME")"
+  [[ -f "$TENX_HOME/CHARTER.md" ]] && green "  ✓ charter" || { red "  ✗ charter missing"; bad=1; }
+  for tool in claude cursor; do
+    echo "$tool:"
+    for f in "$TENX_HOME"/agents/tenx-*.md; do
+      check_link "$HOME/.$tool/agents/$(basename "$f")" "agent $(basename "$f" .md)" || bad=1
+    done
+    for s in "$TENX_HOME"/skills/*/; do
+      check_link "$HOME/.$tool/skills/$(basename "$s")" "skill /$(basename "$s")" || bad=1
+    done
+  done
+  if grep -q "tenx-team" "$HOME/.claude/settings.json" 2>/dev/null; then
+    green "  ✓ activity hook (Claude Code)"
+  else
+    dim "  · activity hook not installed (optional: ./install.sh --hooks)"
+  fi
+  [[ -f "$LOG" ]] && dim "  · $(wc -l < "$LOG" | tr -d ' ') handoffs logged" || dim "  · no activity logged yet"
+  (( bad == 0 )) && green "All good." || red "Problems found — re-run install.sh."
+}
+
+case "${1:-help}" in
+  log)    shift; cmd_log "$@" ;;
+  runs)   cmd_runs ;;
+  open)   cmd_open ;;
+  doctor) cmd_doctor ;;
+  *) sed -n '2,6p' "$0" | sed 's/^# //' ;;
+esac
